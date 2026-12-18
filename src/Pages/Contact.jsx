@@ -18,7 +18,7 @@ const Contact = () => {
         <img
           className="w-full md:max-w-[380px] rounded-2xl object-cover border border-border"
           src={assets.contact_image}
-          alt="Prescripto medical clinic consultation"
+          alt="Docora medical clinic consultation"
         />
 
         <div className="flex-1 flex flex-col justify-center items-start gap-6 text-sm w-full">
@@ -51,7 +51,7 @@ const Contact = () => {
                 </span>
                 <div>
                   <p className="font-medium text-ink">Email</p>
-                  <p>prescripto@gmail.com</p>
+                  <p>docora@gmail.com</p>
                 </div>
               </div>
             </div>
@@ -60,7 +60,7 @@ const Contact = () => {
           <div className="w-full pt-5 border-t border-border">
             <div className="flex items-center gap-2.5 text-ink font-bold text-lg">
               <LuBriefcase className="w-5 h-5 text-primary" />
-              <h2>Careers at PRESCRIPTO</h2>
+              <h2>Careers at DOCORA</h2>
             </div>
             <p className="mt-2 text-muted leading-relaxed">
               Learn more about our teams and open roles across engineering,

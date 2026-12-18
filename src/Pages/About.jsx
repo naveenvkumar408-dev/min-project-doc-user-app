@@ -39,29 +39,29 @@ const About = () => {
         <img
           className="w-full lg:max-w-[400px] rounded-2xl object-cover border border-border"
           src={assets.about_image}
-          alt="Prescripto medical professionals"
+          alt="Docora medical professionals"
         />
 
         <div className="flex flex-col justify-center gap-5 text-sm sm:text-base text-muted leading-relaxed">
           <p>
-            Welcome to Prescripto, your trusted partner in managing your
-            healthcare needs conveniently and efficiently. At Prescripto, we
+            Welcome to Docora, your trusted partner in managing your
+            healthcare needs conveniently and efficiently. At Docora, we
             understand the challenges individuals face when scheduling doctor
             appointments and organizing their health care.
           </p>
           <p>
-            Prescripto is committed to excellence in healthcare technology. We
+            Docora is committed to excellence in healthcare technology. We
             continuously strive to enhance our platform, integrating thoughtful
             innovations to improve patient experience and deliver reliable care.
             Whether you are booking your first visit or managing ongoing
-            consultations, Prescripto is here to support you every step of the
+            consultations, Docora is here to support you every step of the
             way.
           </p>
 
           <div className="rounded-2xl bg-accent-light/40 border border-accent-light p-5 mt-1">
             <h2 className="text-base font-bold text-primary-dark">Our Vision</h2>
             <p className="mt-1.5 text-sm text-ink/85 leading-relaxed">
-              Our vision at Prescripto is to create a seamless healthcare
+              Our vision at Docora is to create a seamless healthcare
               experience for every patient. We aim to bridge the gap between
               individuals and trusted healthcare providers, making it easier to
               access the care you need, when you need it.

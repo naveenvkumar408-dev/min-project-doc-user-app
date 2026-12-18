@@ -3,19 +3,24 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   LuCalendarCheck,
   LuChevronDown,
+  LuHeartPulse,
+  LuHouse,
+  LuInfo,
   LuLogOut,
   LuMenu,
+  LuPhone,
+  LuStethoscope,
   LuUser,
+  LuUserPlus,
   LuX,
 } from "react-icons/lu";
-import { assets } from "../assets/assets";
 import { AppContext } from "../Context/AppContext";
 
 const navItems = [
-  { label: "HOME", path: "/" },
-  { label: "ALL DOCTORS", path: "/doctors" },
-  { label: "ABOUT", path: "/about" },
-  { label: "CONTACT", path: "/contact" },
+  { label: "HOME", path: "/", icon: LuHouse },
+  { label: "ALL DOCTORS", path: "/doctors", icon: LuStethoscope },
+  { label: "ABOUT", path: "/about", icon: LuInfo },
+  { label: "CONTACT", path: "/contact", icon: LuPhone },
 ];
 
 const Navbar = () => {
@@ -47,35 +52,48 @@ const Navbar = () => {
         <Link
           to="/"
           onClick={() => scrollTo(0, 0)}
-          className="flex items-center shrink-0"
-          aria-label="Prescripto Home"
+          className="flex items-center gap-2.5 shrink-0 group"
+          aria-label="Docora Home"
         >
-          <img className="w-36 sm:w-42 h-auto" src={assets.logo} alt="Prescripto" />
+          <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary-dark to-primary text-white flex items-center justify-center shadow-xs transition-transform duration-200 group-hover:scale-105">
+            <LuHeartPulse className="w-5 h-5" />
+          </span>
+          <span className="font-heading text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
+            Docora
+          </span>
         </Link>
 
-        <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-8">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={({ isActive }) =>
-                `relative py-2 text-xs tracking-wider font-semibold transition-colors ${
-                  isActive ? "text-primary-dark" : "text-ink/80 hover:text-primary-dark"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span>{item.label}</span>
-                  <span
-                    className={`absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-primary transition-transform duration-200 origin-center ${
-                      isActive ? "scale-x-100" : "scale-x-0"
-                    }`}
-                  />
-                </>
-              )}
-            </NavLink>
-          ))}
+        <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-7">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                className={({ isActive }) =>
+                  `relative py-2 inline-flex items-center gap-1.5 text-xs tracking-wider font-semibold transition-colors ${
+                    isActive ? "text-primary-dark" : "text-ink/80 hover:text-primary-dark"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`w-3.5 h-3.5 ${
+                        isActive ? "text-primary" : "text-muted"
+                      }`}
+                    />
+                    <span>{item.label}</span>
+                    <span
+                      className={`absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-primary transition-transform duration-200 origin-center ${
+                        isActive ? "scale-x-100" : "scale-x-0"
+                      }`}
+                    />
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-3">
@@ -153,9 +171,10 @@ const Navbar = () => {
             <button
               type="button"
               onClick={() => navigate("/login")}
-              className="btn-primary hidden md:inline-flex px-6 py-2.5"
+              className="btn-primary hidden md:inline-flex px-5 py-2.5"
             >
-              Create Account
+              <LuUserPlus className="w-4 h-4" />
+              <span>Create Account</span>
             </button>
           )}
 
@@ -187,7 +206,14 @@ const Navbar = () => {
           }`}
         >
           <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-            <img className="w-32 h-auto" src={assets.logo} alt="Prescripto" />
+            <div className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-dark to-primary text-white flex items-center justify-center">
+                <LuHeartPulse className="w-4 h-4" />
+              </span>
+              <span className="font-heading text-lg font-extrabold tracking-tight text-ink">
+                Docora
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => setShowMenu(false)}
@@ -199,22 +225,26 @@ const Navbar = () => {
           </div>
 
           <nav className="flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-2">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                onClick={() => setShowMenu(false)}
-                className={({ isActive }) =>
-                  `px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
-                    isActive
-                      ? "bg-primary text-white shadow-xs"
-                      : "text-ink/85 hover:bg-accent-light/40 hover:text-primary"
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setShowMenu(false)}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                      isActive
+                        ? "bg-primary text-white shadow-xs"
+                        : "text-ink/85 hover:bg-accent-light/40 hover:text-primary-dark"
+                    }`
+                  }
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
 
             <div className="my-3 border-t border-border" />
 
@@ -264,7 +294,8 @@ const Navbar = () => {
                 }}
                 className="btn-primary w-full justify-center"
               >
-                Create Account
+                <LuUserPlus className="w-4 h-4" />
+                <span>Create Account</span>
               </button>
             )}
           </nav>

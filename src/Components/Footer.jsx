@@ -1,7 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { LuMail, LuMapPin, LuPhone, LuShieldCheck } from "react-icons/lu";
-import { assets } from "../assets/assets";
+import {
+  LuHeartPulse,
+  LuMail,
+  LuMapPin,
+  LuPhone,
+  LuShieldCheck,
+} from "react-icons/lu";
 
 const Footer = () => {
   return (
@@ -10,11 +15,20 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr] gap-10 lg:gap-14 text-sm">
           {/* Brand Column */}
           <div>
-            <Link to="/" onClick={() => scrollTo(0, 0)} className="inline-block">
-              <img className="w-40 h-auto mb-4" src={assets.logo} alt="Prescripto" />
+            <Link
+              to="/"
+              onClick={() => scrollTo(0, 0)}
+              className="inline-flex items-center gap-2.5 mb-4"
+            >
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-dark to-primary text-white flex items-center justify-center shadow-xs">
+                <LuHeartPulse className="w-5 h-5" />
+              </span>
+              <span className="font-heading text-xl font-extrabold tracking-tight text-ink">
+                Docora
+              </span>
             </Link>
             <p className="max-w-md text-muted leading-relaxed">
-              Prescripto connects patients with verified medical specialists for
+              Docora connects patients with verified medical specialists for
               effortless appointment scheduling, transparent consultation care,
               and seamless health management.
             </p>
@@ -81,7 +95,7 @@ const Footer = () => {
               </li>
               <li className="flex items-center gap-2.5">
                 <LuMail className="w-4 h-4 text-primary shrink-0" />
-                <span>prescripto@gmail.com</span>
+                <span>docora@gmail.com</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <LuMapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
@@ -92,7 +106,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-border mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
-          <p>Copyright 2025 © Prescripto — All Rights Reserved.</p>
+          <p>Copyright 2025 © Docora — All Rights Reserved.</p>
           <p className="text-muted/80">Quality care, simplified.</p>
         </div>
       </div>

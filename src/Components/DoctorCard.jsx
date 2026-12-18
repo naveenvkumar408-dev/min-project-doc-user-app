@@ -1,10 +1,8 @@
-import React, { useContext } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { LuArrowRight, LuStethoscope } from "react-icons/lu";
-import { AppContext } from "../Context/AppContext";
 
 const DoctorCard = ({ doctor }) => {
-  const { currencySymbol } = useContext(AppContext);
 
   return (
     <Link
@@ -51,17 +49,9 @@ const DoctorCard = ({ doctor }) => {
           )}
         </div>
 
-        <div className="pt-3 border-t border-border/80 flex items-center justify-between text-xs">
-          {doctor.fees !== undefined ? (
-            <span className="font-semibold text-ink">
-              {currencySymbol} {doctor.fees}
-              <span className="font-normal text-muted"> / visit</span>
-            </span>
-          ) : (
-            <span className="text-muted">Consultation</span>
-          )}
+        <div className="pt-3 border-t border-border/80 flex items-center justify-end text-xs">
           <span className="inline-flex items-center gap-1 font-semibold text-primary-dark group-hover:gap-1.5 transition-all">
-            <span>Book</span>
+            <span>Book Appointment</span>
             <LuArrowRight className="w-3.5 h-3.5" />
           </span>
         </div>

@@ -1,7 +1,31 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { LuArrowRight, LuCalendarCheck, LuShieldCheck } from "react-icons/lu";
+import {
+  LuArrowRight,
+  LuCalendarCheck,
+  LuClock,
+  LuShieldCheck,
+  LuStethoscope,
+} from "react-icons/lu";
 import { assets } from "../assets/assets";
+
+const carePillars = [
+  {
+    title: "Verified Medical Specialists",
+    subtitle: "6+ core departments ready for online booking",
+    icon: LuStethoscope,
+  },
+  {
+    title: "7-Day Live Slot Availability",
+    subtitle: "Choose convenient 15-minute consultation windows",
+    icon: LuClock,
+  },
+  {
+    title: "Unified Patient Schedule",
+    subtitle: "Track visits, clinic addresses, and status in one place",
+    icon: LuCalendarCheck,
+  },
+];
 
 const Header = () => {
   return (
@@ -15,9 +39,9 @@ const Header = () => {
         className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-accent-light/15 blur-3xl"
       />
 
-      <div className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-8 px-6 sm:px-10 lg:px-14 pt-10 sm:pt-14 lg:pt-12">
+      <div className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10 px-6 sm:px-10 lg:px-14 py-10 sm:py-14">
         {/* Left Content */}
-        <div className="lg:col-span-7 flex flex-col items-start gap-6 pb-4 lg:pb-14">
+        <div className="lg:col-span-7 flex flex-col items-start gap-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-xs">
             <LuShieldCheck className="w-4 h-4 shrink-0" />
             <span>Verified Healthcare Network • Instant Booking</span>
@@ -59,13 +83,47 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Right Image */}
-        <div className="lg:col-span-5 flex items-end justify-center lg:justify-end self-end">
-          <img
-            className="w-full max-w-md lg:max-w-full h-auto object-contain object-bottom drop-shadow-md"
-            src={assets.header_img}
-            alt="Team of trusted healthcare specialists"
-          />
+        {/* Right Emerald-Matched Summary Panel */}
+        <div className="lg:col-span-5 w-full">
+          <div className="rounded-2xl border border-white/20 bg-white/10 backdrop-blur-md p-5 sm:p-6 shadow-lg">
+            <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/15">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-accent-light">
+                  Care Scheduling
+                </p>
+                <p className="text-base font-bold text-white mt-0.5">
+                  Seamless Appointment Flow
+                </p>
+              </div>
+              <span className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                <LuShieldCheck className="w-5 h-5" />
+              </span>
+            </div>
+
+            <div className="mt-4 flex flex-col gap-3">
+              {carePillars.map((pillar) => {
+                const Icon = pillar.icon;
+                return (
+                  <div
+                    key={pillar.title}
+                    className="flex items-start gap-3.5 rounded-xl bg-white/10 border border-white/10 p-3.5"
+                  >
+                    <span className="w-9 h-9 rounded-lg bg-white text-primary-dark flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-white">
+                        {pillar.title}
+                      </p>
+                      <p className="text-xs text-emerald-50/90 mt-0.5 leading-relaxed">
+                        {pillar.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>
