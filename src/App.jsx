@@ -18,7 +18,7 @@ function App() {
     <div className="min-h-screen flex flex-col bg-surface text-ink">
       <ToastContainer position="top-right" autoClose={3000} theme="light" />
       <Navbar />
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
+      <main className="flex-1 w-full max-w-[1520px] mx-auto px-3 sm:px-4 lg:px-5 py-5 sm:py-6">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/doctors" element={<Doctors />} />

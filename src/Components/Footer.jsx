@@ -11,7 +11,7 @@ import {
 const Footer = () => {
   return (
     <footer className="border-t border-border bg-white mt-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+      <div className="max-w-[1520px] mx-auto px-3 sm:px-4 lg:px-5 py-12 sm:py-14">
         <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr] gap-10 lg:gap-14 text-sm">
           {/* Brand Column */}
           <div>

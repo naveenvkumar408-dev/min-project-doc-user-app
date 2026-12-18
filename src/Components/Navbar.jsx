@@ -48,7 +48,7 @@ const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-white/95 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-18 flex items-center justify-between gap-4">
+      <div className="max-w-[1520px] mx-auto px-3 sm:px-4 lg:px-5 h-18 flex items-center justify-between gap-4">
         <Link
           to="/"
           onClick={() => scrollTo(0, 0)}

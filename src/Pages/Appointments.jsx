@@ -32,7 +32,7 @@ const monthNames = [
 
 const Appointments = () => {
   const { docId } = useParams();
-  const { doctors, backendUrl, token, getDoctorsData } =
+  const { doctors, currencySymbol, backendUrl, token, getDoctorsData } =
     useContext(AppContext);
   const navigate = useNavigate();
 
@@ -241,8 +241,8 @@ const Appointments = () => {
             </div>
           </div>
 
-          {docInfo.address && (
-            <div className="pt-5 border-t border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5 border-t border-border">
+            {docInfo.address && (
               <div className="rounded-xl bg-surface border border-border px-4 py-3.5 flex items-start gap-3">
                 <LuMapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                 <div className="text-xs sm:text-sm">
@@ -253,8 +253,20 @@ const Appointments = () => {
                   </p>
                 </div>
               </div>
+            )}
+
+            <div className="rounded-xl bg-accent-light/35 border border-accent-light px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-primary-dark">
+                  Appointment Fee
+                </p>
+                <p className="text-xs text-muted mt-0.5">Standard consultation</p>
+              </div>
+              <p className="text-xl font-bold text-primary-dark">
+                {currencySymbol} {docInfo.fees}
+              </p>
             </div>
-          )}
+          </div>
         </div>
       </div>
 
