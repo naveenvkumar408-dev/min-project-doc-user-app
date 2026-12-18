@@ -1,4 +1,5 @@
-import { createContext, useEffect, useState } from "react";
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useCallback, useEffect, useState } from "react";
 import axios from 'axios'
 import {toast} from 'react-toastify'
 
@@ -14,7 +15,7 @@ const AppContextProvider = (props) =>{
     const [token,setToken] = useState(localStorage.getItem('token') ? localStorage.getItem('token') : false)
     const [userData, setUserData] = useState(false)
 
-    const getDoctorsData = async () =>{
+    const getDoctorsData = useCallback(async () =>{
 
         try {
             
@@ -30,9 +31,9 @@ const AppContextProvider = (props) =>{
             toast.error(error.message)
         }
 
-    }
+    }, [backendUrl])
 
-    const loadUserProfileData = async () =>{
+    const loadUserProfileData = useCallback(async () =>{
 
         try {
             
@@ -48,7 +49,7 @@ const AppContextProvider = (props) =>{
            toast.error(error.message) 
         }
 
-    }
+    }, [backendUrl, token])
 
      const value ={
         doctors,getDoctorsData,
@@ -62,7 +63,7 @@ const AppContextProvider = (props) =>{
 
     useEffect(()=>{
         getDoctorsData()
-    },[])
+    },[getDoctorsData])
 
     useEffect(()=>{
         if (token) {
@@ -70,7 +71,7 @@ const AppContextProvider = (props) =>{
         } else {
             setUserData(false)
         }
-    },[token])
+    },[token, loadUserProfileData])
 
     return(
         <AppContext.Provider value={value}>

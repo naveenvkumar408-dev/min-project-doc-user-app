@@ -1,107 +1,180 @@
-import React, { useEffect, useState } from 'react'
-import { useContext } from 'react'
-import { AppContext } from '../Context/AppContext'
-import axios from 'axios'
-import { toast } from 'react-toastify'
-import { useNavigate } from 'react-router-dom'
-import { FaEye, FaEyeSlash } from "react-icons/fa"
+import React, { useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { toast } from "react-toastify";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { LuShieldCheck } from "react-icons/lu";
+import { AppContext } from "../Context/AppContext";
 
 const Login = () => {
+  const { backendUrl, token, setToken } = useContext(AppContext);
+  const navigate = useNavigate();
 
-  const {backendUrl, token, setToken} = useContext(AppContext)
-  const navigate = useNavigate()
+  const [state, setState] = useState("Sign up");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [name, setName] = useState("");
 
-  const [state,setState] = useState('Sign up')
-
-  const [email,setEmail] = useState('')
-  const [password,setPasword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [name,setName] = useState('')
-
-  const onSubmitHandler = async (event) =>{
-    
-    event.preventDefault() //this stops the reloading the page
+  const onSubmitHandler = async (event) => {
+    event.preventDefault();
 
     try {
-      // if the new user then register api from backend was called or else call login api from backend 
-      // for this we use axios library
-      if (state === 'Sign up') {
-
-        // hear we send email and password to backend to generate token for the new user
-
-        const {data} = await axios.post(backendUrl + '/api/user/register',{name,password,email})
-        if (data.success) { // if the emali and password is correct token is generted
-          localStorage.setItem('token',data.token) //when user came next time this token is stored in the localstorage
-          setToken(data.token)
+      if (state === "Sign up") {
+        const { data } = await axios.post(`${backendUrl}/api/user/register`, {
+          name,
+          password,
+          email,
+        });
+        if (data.success) {
+          localStorage.setItem("token", data.token);
+          setToken(data.token);
         } else {
-          toast.error(data.message) //it generate alert message for user when they enter invalid data
+          toast.error(data.message);
         }
-
       } else {
-
-        // hear we send email and password to backend to generate token for the old user
-
-        const {data} = await axios.post(backendUrl + '/api/user/login',{password,email})
-        if (data.success) { // if the emali and password is correct token is generted
-          localStorage.setItem('token',data.token) //user can use the already genareded token for login
-          setToken(data.token)
+        const { data } = await axios.post(`${backendUrl}/api/user/login`, {
+          password,
+          email,
+        });
+        if (data.success) {
+          localStorage.setItem("token", data.token);
+          setToken(data.token);
         } else {
-          toast.error(data.message) //it generate alert message for user when they enter invalid data
+          toast.error(data.message);
         }
-
       }
-
     } catch (error) {
-        toast.error(error.message)
+      toast.error(error.message);
     }
-  }
-  console.log(email);
-  useEffect(()=>{ // it is used to redirect to home page when user has token
+  };
 
+  useEffect(() => {
     if (token) {
-      navigate('/my-profile')
+      navigate("/my-profile");
     }
-
-  },[token]) // when token is upadated user navigate to home page
+  }, [token, navigate]);
 
   return (
-    <form onSubmit={onSubmitHandler} className='min-h-[80vh] flex items-center'>
-      <div className='flex flex-col gap-3 m-auto items-start p-8 min-w-[340px] sm:min-w-96 border rounded-xl text-gray-600 text-sm shadow-lg'>
-        <p className='text-2xl font-semibold'>{state === 'Sign up' ? 'Create Account':'Login'}</p>
-        <p>Please {state === 'Sign up' ? 'sign up':'log in'} to book appointment</p>
-        {
-          state === "Sign up" &&
-          <div className='w-full'>
-            <p>Full Name</p>
-            <input className='border border-zinc-300 rounded w-full p-2 mt-1' type="text"onChange={(e)=>setName(e.target.value)} value={name}  required/>
-          </div>
-        }
-        <div className='w-full'>
-          <p>Email</p>
-          <input className='border border-zinc-300 rounded w-full p-2 mt-1' type="email"onChange={(e)=>setEmail(e.target.value)} value={email}  required/>
+    <div className="min-h-[75vh] flex items-center justify-center py-8">
+      <form
+        onSubmit={onSubmitHandler}
+        className="w-full max-w-md card-surface p-7 sm:p-9 shadow-sm"
+      >
+        <div className="inline-flex items-center gap-2 rounded-full bg-accent-light px-3 py-1 text-xs font-semibold text-primary-dark mb-4">
+          <LuShieldCheck className="w-4 h-4 text-primary" />
+          <span>Patient Portal</span>
         </div>
-        <div className='w-full'>
-          <p>Password</p>
-          <div className='relative'>
-            <input className='border border-zinc-300 rounded w-full p-2 mt-1' type={showPassword ? "text" : "password"} onChange={(e)=>setPasword(e.target.value)} value={password} required />
-            <span
-                onClick={() => setShowPassword(!showPassword)}
+
+        <h1 className="text-2xl sm:text-3xl font-bold text-ink">
+          {state === "Sign up" ? "Create Account" : "Welcome Back"}
+        </h1>
+        <p className="mt-1.5 text-sm text-muted">
+          Please {state === "Sign up" ? "sign up" : "log in"} to book and manage
+          your doctor appointments.
+        </p>
+
+        <div className="mt-6 flex flex-col gap-4 text-sm">
+          {state === "Sign up" && (
+            <div>
+              <label
+                htmlFor="auth-name"
+                className="block font-semibold text-ink mb-1.5"
+              >
+                Full Name
+              </label>
+              <input
+                id="auth-name"
+                className="input-field"
+                type="text"
+                placeholder="Enter your full name"
+                onChange={(e) => setName(e.target.value)}
+                value={name}
+                required
+              />
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor="auth-email"
+              className="block font-semibold text-ink mb-1.5"
+            >
+              Email
+            </label>
+            <input
+              id="auth-email"
+              className="input-field"
+              type="email"
+              placeholder="name@example.com"
+              onChange={(e) => setEmail(e.target.value)}
+              value={email}
+              required
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="auth-password"
+              className="block font-semibold text-ink mb-1.5"
+            >
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="auth-password"
+                className="input-field pr-11"
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                onChange={(e) => setPassword(e.target.value)}
+                value={password}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide Password" : "Show Password"}
                 title={showPassword ? "Hide Password" : "Show Password"}
-                className='absolute right-3 top-1/2 translate-y-[-30%] cursor-pointer text-gray-500'
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-primary transition-colors"
               >
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </span>
+              </button>
+            </div>
           </div>
-        </div>
-        <button type='submit' className='bg-primary text-white w-full py-2 rounded-md text-base'>{state === 'Sign up' ? 'Create Account':'Login'}</button>
-        {
-          state === "Sign up" 
-          ? <p>Already have an account?<span onClick={()=>setState('Login')}  className='text-primary underline cursor-pointer'>Login here</span> </p> : 
-          <p>Create an new account? <span onClick={()=>setState('Sign up')} className='text-primary underline cursor-pointer'>click here</span></p>
-        }
-      </div>
-    </form>
-  )
-}
 
-export default Login
+          <button type="submit" className="btn-primary w-full py-3 mt-2 text-sm">
+            {state === "Sign up" ? "Create Account" : "Login"}
+          </button>
+        </div>
+
+        <div className="mt-6 pt-5 border-t border-border text-center text-sm text-muted">
+          {state === "Sign up" ? (
+            <p>
+              Already have an account?{" "}
+              <button
+                type="button"
+                onClick={() => setState("Login")}
+                className="font-semibold text-primary-dark hover:text-primary underline underline-offset-4"
+              >
+                Login here
+              </button>
+            </p>
+          ) : (
+            <p>
+              Create a new account?{" "}
+              <button
+                type="button"
+                onClick={() => setState("Sign up")}
+                className="font-semibold text-primary-dark hover:text-primary underline underline-offset-4"
+              >
+                Click here
+              </button>
+            </p>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default Login;

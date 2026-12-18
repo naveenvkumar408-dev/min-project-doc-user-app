@@ -1,46 +1,102 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import { LuMail, LuMapPin, LuPhone, LuShieldCheck } from "react-icons/lu";
 import { assets } from "../assets/assets";
 
 const Footer = () => {
   return (
-    <div className="md:mx-10">
-      <div className="flex flex-col sm:grid grid-cols-[3fr_1fr_1fr] gap-14 my-10 mt-40 text-sm">
-        {/* left */}
-        <div>
-          <img className="mb-5 w-40" src={assets.logo} alt="" />
-          <p className="w-full md:w-2/3 text-gray-600 leading-6">
-            For centuries, Lorem Ipsum has been the go-to placeholder text for
-            printers and typesetters, originating in the 1500s when a printer
-            scrambled type to produce a specimen book.
-          </p>
-        </div>
-        {/* center */}
-        <div>
-            <p className="text-xl font-medium mb-5">COMPANY</p>
-            <ul className="flex flex-col gap-2 text-gray-600">
-                <li>Home</li>
-                <li>About us</li>
-                <li>Contact us</li>
-                <li>Privacy policy</li>
+    <footer className="border-t border-border bg-white mt-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr] gap-10 lg:gap-14 text-sm">
+          {/* Brand Column */}
+          <div>
+            <Link to="/" onClick={() => scrollTo(0, 0)} className="inline-block">
+              <img className="w-40 h-auto mb-4" src={assets.logo} alt="Prescripto" />
+            </Link>
+            <p className="max-w-md text-muted leading-relaxed">
+              Prescripto connects patients with verified medical specialists for
+              effortless appointment scheduling, transparent consultation care,
+              and seamless health management.
+            </p>
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent-light/60 px-3.5 py-1.5 text-xs font-semibold text-primary-dark">
+              <LuShieldCheck className="w-4 h-4 text-primary" />
+              <span>Trusted Digital Healthcare Platform</span>
+            </div>
+          </div>
+
+          {/* Navigation Column */}
+          <div>
+            <h3 className="text-sm font-bold tracking-wider uppercase text-ink mb-4">
+              Company
+            </h3>
+            <ul className="flex flex-col gap-2.5 text-muted">
+              <li>
+                <Link
+                  to="/"
+                  onClick={() => scrollTo(0, 0)}
+                  className="hover:text-primary-dark transition-colors"
+                >
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/doctors"
+                  onClick={() => scrollTo(0, 0)}
+                  className="hover:text-primary-dark transition-colors"
+                >
+                  All Doctors
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/about"
+                  onClick={() => scrollTo(0, 0)}
+                  className="hover:text-primary-dark transition-colors"
+                >
+                  About us
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  onClick={() => scrollTo(0, 0)}
+                  className="hover:text-primary-dark transition-colors"
+                >
+                  Contact us
+                </Link>
+              </li>
             </ul>
-        </div>
-        {/* right */}
-        <div>
-            <p className="text-xl font-medium mb-5">GET IN TOUCH</p>
-            <ul className="flex flex-col gap-2 text-gray-600">
-                <li>+91 80 2345 6789</li>
-                <li>prescripto@gmail.com</li>
+          </div>
+
+          {/* Contact Column */}
+          <div>
+            <h3 className="text-sm font-bold tracking-wider uppercase text-ink mb-4">
+              Get In Touch
+            </h3>
+            <ul className="flex flex-col gap-3 text-muted">
+              <li className="flex items-center gap-2.5">
+                <LuPhone className="w-4 h-4 text-primary shrink-0" />
+                <span>+91 80 2345 6789</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <LuMail className="w-4 h-4 text-primary shrink-0" />
+                <span>prescripto@gmail.com</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <LuMapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <span>577501 Chitradurga, Karnataka</span>
+              </li>
             </ul>
+          </div>
+        </div>
+
+        <div className="border-t border-border mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
+          <p>Copyright 2025 © Prescripto — All Rights Reserved.</p>
+          <p className="text-muted/80">Quality care, simplified.</p>
         </div>
       </div>
-      <div>
-        {/* copyright tag */}
-        <div>
-            <hr />
-            <p className="py-5 text-sm text-center">Copyright 2025@ Prescripto - All Right Reserved.</p>
-        </div>
-      </div>
-    </div>
+    </footer>
   );
 };
 

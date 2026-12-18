@@ -1,187 +1,434 @@
-import React, { useContext, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { AppContext } from '../Context/AppContext'
-import { assets } from '../assets/assets'
-import { toast } from 'react-toastify'
-import axios from 'axios'
+import React, { useContext, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import axios from "axios";
+import { toast } from "react-toastify";
+import {
+  LuArrowLeft,
+  LuCalendar,
+  LuClock,
+  LuInfo,
+  LuMapPin,
+  LuStethoscope,
+} from "react-icons/lu";
+import { AppContext } from "../Context/AppContext";
+import { assets } from "../assets/assets";
+import DoctorCard from "../Components/DoctorCard";
+
+const daysOfWeek = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const monthNames = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 const Appointments = () => {
+  const { docId } = useParams();
+  const { doctors, currencySymbol, backendUrl, token, getDoctorsData } =
+    useContext(AppContext);
+  const navigate = useNavigate();
 
-  const {docId} = useParams()
-  const {doctors,currencySymbol,backendUrl,token,getDoctorsData} = useContext(AppContext)
-  const daysOfWeek = ['SUN','MON','TUE','WED','THU','FRI','SAT']
+  const [slotIndex, setSlotIndex] = useState(0);
+  const [slotTime, setSlotTime] = useState("");
 
-  const navigate = useNavigate()
+  const docInfo = useMemo(
+    () => doctors.find((doc) => doc._id === docId) || null,
+    [doctors, docId]
+  );
 
-  const [docInfo,setDocInfo] = useState(null)
-  const [docSlots,setDocslots] = useState([])
-  const [slotIndex,setSlotIndex] = useState(0)
-  const [slotTime,setSlotTime] = useState('')
+  const docSlots = useMemo(() => {
+    if (!docInfo) return [];
 
-  const fetchDoctorinfo = async ()=>{
-    const docInfo = doctors.find(doc=>doc._id === docId)
-    setDocInfo(docInfo)
-    console.log(docInfo)
-  }
+    const slotsByDay = [];
+    const today = new Date();
+    const bookedSlots = docInfo.slots_booked || {};
 
-  const getAvailableSlots = async () =>{
-    setDocslots([])
-    // getting current date
-    let today = new Date()
+    for (let i = 0; i < 7; i++) {
+      const currentDate = new Date(today);
+      currentDate.setDate(today.getDate() + i);
 
-    for(let i=0;i<7;i++){
-      //getting date with index
-      let currentDate = new Date(today)
-      currentDate.setDate(today.getDate()+i)
+      const endTime = new Date(today);
+      endTime.setDate(today.getDate() + i);
+      endTime.setHours(21, 0, 0, 0);
 
-      //setting end time of the date with index
-      let endTime = new Date()
-      endTime.setDate(today.getDate()+i)
-      endTime.setHours(21,0,0,0)
-
-      //setting hours
-      if(today.getDate() === currentDate.getDate()){
-        currentDate.setHours(currentDate.getHours() > 10 ? currentDate.getHours() + 1 : 10)
-        currentDate.setMinutes(currentDate.getMinutes() > 30 ? 30 : 0)
-      }else{
-        currentDate.setHours(10)
-        currentDate.setMinutes(0)
+      if (today.getDate() === currentDate.getDate()) {
+        currentDate.setHours(
+          currentDate.getHours() > 10 ? currentDate.getHours() + 1 : 10
+        );
+        currentDate.setMinutes(currentDate.getMinutes() > 30 ? 30 : 0);
+      } else {
+        currentDate.setHours(10);
+        currentDate.setMinutes(0);
       }
+      currentDate.setSeconds(0, 0);
 
-      let timeSlots = []
+      const timeSlots = [];
 
-      while(currentDate < endTime){
-        let formattedTime = currentDate.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
+      while (currentDate < endTime) {
+        const formattedTime = currentDate.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
 
-        //we have to hide the slots which already booked
-        let day = currentDate.getDate()
-        let month = currentDate.getMonth()+1
-        let year = currentDate.getFullYear()
+        const day = currentDate.getDate();
+        const month = currentDate.getMonth() + 1;
+        const year = currentDate.getFullYear();
 
-        const slotDate = day +"_"+ month +"_"+ year
-        const slotTime = formattedTime
+        const slotDate = `${day}_${month}_${year}`;
+        const isSlotAvailable = !(
+          bookedSlots[slotDate] && bookedSlots[slotDate].includes(formattedTime)
+        );
 
-        const isSlotAvailable = docInfo.slots_booked[slotDate] && docInfo.slots_booked[slotDate].includes(slotTime) ? false : true
-        //If that time exists in booked slots → isSlotAvailable = false
-        //Else → isSlotAvailable = true
-        
-        if (isSlotAvailable) { //Only when a slot is not booked (isSlotAvailable === true), we push it into the timeSlots array.
-          
-          // add slot to array
+        if (isSlotAvailable) {
           timeSlots.push({
-          datetime : new Date(currentDate),
-          time:formattedTime
-        })
-          
+            datetime: new Date(currentDate),
+            time: formattedTime,
+          });
         }
 
-        // Increement current time by 15 min
-        currentDate.setMinutes(currentDate.getMinutes() + 15)
+        currentDate.setMinutes(currentDate.getMinutes() + 15);
       }
 
-      setDocslots(prev => ([...prev,timeSlots]))
+      slotsByDay.push({
+        dayDate: new Date(
+          today.getFullYear(),
+          today.getMonth(),
+          today.getDate() + i
+        ),
+        slots: timeSlots,
+      });
     }
-  }
 
-  const bookAppointment = async () =>{
+    return slotsByDay;
+  }, [docInfo]);
 
-    if (!token) { // check if user login or not 
-      toast.warn('Login to Book Apointment')
-      return navigate('/login')
+  const relatedDoctors = useMemo(() => {
+    if (!docInfo) return [];
+    return doctors
+      .filter(
+        (doc) => doc.speciality === docInfo.speciality && doc._id !== docId
+      )
+      .slice(0, 4);
+  }, [doctors, docInfo, docId]);
+
+  const bookAppointment = async () => {
+    if (!token) {
+      toast.warn("Login to Book Apointment");
+      return navigate("/login");
+    }
+
+    const selectedDay = docSlots[slotIndex];
+    if (!selectedDay || selectedDay.slots.length === 0) {
+      return toast.warn("No slots available for this day");
+    }
+
+    if (!slotTime) {
+      return toast.warn("Please select a time slot");
     }
 
     try {
-      
-      const date = docSlots[slotIndex][0].datetime // we have to pass the date to bakend therefore fetch first date
+      const date = selectedDay.slots[0].datetime;
+      const day = date.getDate();
+      const month = date.getMonth() + 1;
+      const year = date.getFullYear();
 
-      let day = date.getDate()
-      let month = date.getMonth()+1
-      let year = date.getFullYear()
+      const slotDate = `${day}_${month}_${year}`;
 
-      const slotDate = day +"_"+ month +"_"+ year // we pass date correct formet
+      const { data } = await axios.post(
+        `${backendUrl}/api/user/book-appointment`,
+        { docId, slotDate, slotTime },
+        { headers: { token } }
+      );
 
-      // we passing date, time, along with docid and userid:{headers:{token}} to backend
-      const {data} = await axios.post(backendUrl + '/api/user/book-appointment',{docId,slotDate,slotTime},{headers:{token}})
-
-      if (data.success) { // if backend respond as success then we show success message
-        toast.success(data.message)
-        getDoctorsData() // regain the doctors data
-        navigate('/my-appointments') 
+      if (data.success) {
+        toast.success(data.message);
+        getDoctorsData();
+        navigate("/my-appointments");
       } else {
-        toast.error(data.message)
+        toast.error(data.message);
       }
-
     } catch (error) {
-      console.log(error)
-      toast.error(error.message)
+      console.log(error);
+      toast.error(error.message);
     }
+  };
 
+  if (!docInfo) {
+    return (
+      <div className="card-surface p-12 text-center text-sm text-muted my-6">
+        Loading doctor profile and booking schedule...
+      </div>
+    );
   }
 
-  useEffect(()=>{
-    fetchDoctorinfo()
-  },[doctors,docId])
+  const activeDayObj = docSlots[slotIndex];
+  const activeDayDate = activeDayObj?.dayDate;
+  const activeSlots = activeDayObj?.slots || [];
 
-  useEffect(()=>{
-    getAvailableSlots()
-  },[docInfo])
+  return (
+    <div className="py-2">
+      <Link
+        to="/doctors"
+        className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-muted hover:text-primary-dark transition-colors mb-5"
+      >
+        <LuArrowLeft className="w-4 h-4" />
+        <span>Back to All Doctors</span>
+      </Link>
 
-  useEffect(()=>{
-    console.log(docSlots);
-  },[docSlots])
-
-  return docInfo && (
-    <div>
-      {/* doctorst details */}
-      <div className='flex flex-col sm:flex-row gap-4'>
-        <div>
-          <img className='bg-primary w-full sm:max-w-72 rounded-lg' src={docInfo.image} alt="" />
+      {/* Doctor Profile Header */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="lg:col-span-4 rounded-2xl border border-border bg-gradient-to-b from-accent-light/60 to-white overflow-hidden relative flex items-end justify-center min-h-[280px] sm:min-h-[340px]">
+          <img
+            className="w-full h-full max-h-[380px] object-cover object-top"
+            src={docInfo.image}
+            alt={docInfo.name}
+          />
+          <span
+            className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-xs border ${
+              docInfo.available
+                ? "bg-white/95 text-primary-dark border-accent-light"
+                : "bg-white/95 text-muted border-border"
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                docInfo.available ? "bg-secondary" : "bg-muted"
+              }`}
+            />
+            {docInfo.available ? "Available" : "Not Available"}
+          </span>
         </div>
-        <div className='flex-1 border border-gray-400 rounded-lg p-8 py-7 bg-white mx-2 sm:mx-0 mt-[-80px] sm:mt-0'>
-          {/* doc info : name,degree,experience */}
-          <p className='flex  items-center gap-2 text-2xl font-medium text-gray-900'>{docInfo.name} <img className='w-5' src={assets.verified_icon} alt="" /></p>
-          <div className='flex items-center gap-2 text-sm mt-1 text-gray-600'>
-            <p>{docInfo.degree} - {docInfo.speciality}</p>
-            <button className='py-0.5 px-2 border text-xs rounded-full'>{docInfo.experience}</button>
-          </div>
-          {/* doc about */}
+
+        <div className="lg:col-span-8 card-surface p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div>
-            <p className='flex  items-center gap-1 text-sm font-medium text-gray-900 mt-3'>About <img src={assets.info_icon} alt="" /></p>
-            <p className='text-sm text-gray-500 max-w-[700px] mt-1'>{docInfo.about}</p>
-          </div>
-          <p className='text-gray-500 font-medium mt-4 hover:text-black'>
-            Appointment fee: <span className='text-black'>{currencySymbol} {docInfo.fees}</span>
-          </p>
-        </div>
-      </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl sm:text-3xl font-bold text-ink">
+                {docInfo.name}
+              </h1>
+              <img
+                className="w-5 h-5"
+                src={assets.verified_icon}
+                alt="Verified Doctor"
+              />
+            </div>
 
-      {/* booking slots */}
+            <div className="mt-2.5 flex flex-wrap items-center gap-2.5 text-sm">
+              <span className="inline-flex items-center gap-1.5 font-medium text-muted">
+                <LuStethoscope className="w-4 h-4 text-primary" />
+                {docInfo.degree} — {docInfo.speciality}
+              </span>
+              <span className="inline-flex items-center rounded-full bg-accent-light/70 px-3 py-0.5 text-xs font-semibold text-primary-dark">
+                {docInfo.experience}
+              </span>
+            </div>
 
-      <div className='sm:ml-72 sm:pl-4 mt-4 font-medium text-gray-700'>
-        <p>Booking Slots</p>
-        <div className='flex gap-3 items-center w-full overflow-x-scroll mt-4 hide-scrollbar'>
-          {
-            docSlots.length && docSlots.map((item,index)=>(
-              <div onClick={()=>setSlotIndex(index)} className={`text-center py-6 min-w-16 rounded-full cursor-pointer ${slotIndex === index ? 'bg-primary text-white':'border border-gray-200'}`} key={index}>
-                <p>{item[0] && daysOfWeek[item[0].datetime.getDay()]}</p>
-                <p>{item[0] && item[0].datetime.getDate()}</p>
-              </div>
-            ))
-          }
-        </div>
-        <div className='flex items-center gap-3 w-full overflow-x-scroll hide-scrollbar mt-4'>
-          {
-            docSlots.length && docSlots[slotIndex].map((item,index)=>(
-              <p onClick={()=>setSlotTime(item.time)} className={`text-sm font-light flex-shrink-0 px-5 py-2 rounded-full cursor-pointer ${item.time === slotTime ? 'bg-primary text-white':'text-gray-400 border border-gray-300'}`} key={index}>
-                {item.time.toLowerCase()}
+            <div className="mt-6 pt-5 border-t border-border">
+              <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+                <LuInfo className="w-4 h-4 text-primary" />
+                <span>About</span>
               </p>
-            ))
-          }
-        </div>
-        <button onClick={bookAppointment} className='bg-primary text-white text-sm font-light px-14 py-3 rounded-full my-6'>Book an appointment</button>
-      </div>
-    </div>
-  )
-}
+              <p className="mt-2 text-sm text-muted leading-relaxed max-w-2xl">
+                {docInfo.about}
+              </p>
+            </div>
+          </div>
 
-export default Appointments
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5 border-t border-border">
+            {docInfo.address && (
+              <div className="rounded-xl bg-surface border border-border px-4 py-3.5 flex items-start gap-3">
+                <LuMapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <div className="text-xs sm:text-sm">
+                  <p className="font-semibold text-ink">Clinic Location</p>
+                  <p className="text-muted mt-0.5">
+                    {docInfo.address.line1}
+                    {docInfo.address.line2 ? `, ${docInfo.address.line2}` : ""}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-xl bg-accent-light/35 border border-accent-light px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-primary-dark">
+                  Appointment Fee
+                </p>
+                <p className="text-xs text-muted mt-0.5">Standard consultation</p>
+              </div>
+              <p className="text-xl font-bold text-primary-dark">
+                {currencySymbol} {docInfo.fees}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Booking Interface */}
+      <div className="mt-8 card-surface p-6 sm:p-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-border">
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-ink">
+              Booking Slots
+            </h2>
+            <p className="text-xs sm:text-sm text-muted mt-0.5">
+              Choose a convenient day and 15-minute time slot for your visit.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-dark">
+            <LuCalendar className="w-4 h-4" />
+            <span>Next 7 Days</span>
+          </span>
+        </div>
+
+        {/* Date Selector */}
+        <div className="mt-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
+            1. Select Date
+          </p>
+          <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-1">
+            {docSlots.map((item, index) => {
+              const isSelected = slotIndex === index;
+              const dateObj = item.dayDate;
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => {
+                    setSlotIndex(index);
+                    setSlotTime("");
+                  }}
+                  className={`min-w-[78px] py-3.5 px-3 rounded-2xl border transition-all flex flex-col items-center gap-0.5 shrink-0 ${
+                    isSelected
+                      ? "bg-primary text-white border-primary shadow-sm"
+                      : "bg-white text-ink border-border hover:border-secondary hover:bg-accent-light/25"
+                  }`}
+                >
+                  <span
+                    className={`text-[11px] font-semibold uppercase ${
+                      isSelected ? "text-accent-light" : "text-muted"
+                    }`}
+                  >
+                    {daysOfWeek[dateObj.getDay()]}
+                  </span>
+                  <span className="text-lg font-bold leading-tight">
+                    {dateObj.getDate()}
+                  </span>
+                  <span
+                    className={`text-[11px] ${
+                      isSelected ? "text-emerald-50" : "text-muted"
+                    }`}
+                  >
+                    {monthNames[dateObj.getMonth()]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Time Slot Selector */}
+        <div className="mt-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-3 flex items-center gap-1.5">
+            <LuClock className="w-3.5 h-3.5 text-primary" />
+            <span>2. Select Time Slot</span>
+          </p>
+
+          {activeSlots.length > 0 ? (
+            <div className="flex flex-wrap gap-2.5">
+              {activeSlots.map((item, index) => {
+                const isSelected = item.time === slotTime;
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    onClick={() => setSlotTime(item.time)}
+                    className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border transition-all ${
+                      isSelected
+                        ? "bg-primary text-white border-primary shadow-xs"
+                        : "bg-white text-ink/85 border-border hover:border-secondary hover:text-primary-dark hover:bg-accent-light/30"
+                    }`}
+                  >
+                    {item.time.toLowerCase()}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-border bg-surface p-5 text-sm text-muted">
+              No remaining time slots for today. Please select another upcoming date.
+            </div>
+          )}
+        </div>
+
+        {/* Booking Action Bar */}
+        <div className="mt-8 pt-6 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="text-sm">
+            {activeDayDate && slotTime ? (
+              <p className="text-ink font-medium">
+                Selected:{" "}
+                <span className="font-bold text-primary-dark">
+                  {daysOfWeek[activeDayDate.getDay()]}, {activeDayDate.getDate()}{" "}
+                  {monthNames[activeDayDate.getMonth()]}
+                </span>{" "}
+                at{" "}
+                <span className="font-bold text-primary-dark">
+                  {slotTime.toLowerCase()}
+                </span>
+              </p>
+            ) : (
+              <p className="text-muted">
+                Select a date and available time slot to confirm your visit.
+              </p>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={bookAppointment}
+            className="btn-primary px-8 py-3.5 text-sm sm:text-base"
+          >
+            Book an Appointment
+          </button>
+        </div>
+      </div>
+
+      {/* Related Doctors */}
+      {relatedDoctors.length > 0 && (
+        <section className="mt-14">
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-ink">
+                Related {docInfo.speciality} Doctors
+              </h2>
+              <p className="text-sm text-muted mt-1">
+                Explore other verified specialists in the same department.
+              </p>
+            </div>
+            <Link
+              to={`/doctors/${docInfo.speciality}`}
+              onClick={() => scrollTo(0, 0)}
+              className="text-xs sm:text-sm font-semibold text-primary-dark hover:text-primary transition-colors"
+            >
+              View all
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {relatedDoctors.map((item) => (
+              <DoctorCard key={item._id} doctor={item} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};
+
+export default Appointments;

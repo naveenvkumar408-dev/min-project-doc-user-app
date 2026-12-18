@@ -1,145 +1,276 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import {
+  LuCalendarCheck,
+  LuChevronDown,
+  LuLogOut,
+  LuMenu,
+  LuUser,
+  LuX,
+} from "react-icons/lu";
 import { assets } from "../assets/assets";
-import { NavLink, useNavigate } from "react-router-dom";
 import { AppContext } from "../Context/AppContext";
+
+const navItems = [
+  { label: "HOME", path: "/" },
+  { label: "ALL DOCTORS", path: "/doctors" },
+  { label: "ABOUT", path: "/about" },
+  { label: "CONTACT", path: "/contact" },
+];
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const { token, setToken, userData } = useContext(AppContext);
 
-  const [showMenu, setshowMenu] = useState(false);
-  const {token,setToken,userData} = useContext(AppContext)
+  const [showMenu, setShowMenu] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef(null);
 
-  const logOut = () =>{
-    setToken(false)
-    localStorage.removeItem('token')
-  }
+  const logOut = () => {
+    setToken(false);
+    localStorage.removeItem("token");
+  };
 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   return (
-    <div className="flex items-center justify-between text-sm py-4 mb-5 border-b border-b-gray-400">
-      <img
-        onClick={() => navigate("/")}
-        className="w-44 cursor-pointer"
-        src={assets.logo}
-        alt=""
-      />
-      <ul className="hidden md:flex items-start gap-5 font-medium">
-        <NavLink to="/">
-          <li className="py-1">HOME</li>
-          <hr className="border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden" />
-        </NavLink>
-        <NavLink to="/doctors">
-          <li className="py-1">ALL DOCTORS</li>
-          <hr className="border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden" />
-        </NavLink>
-        <NavLink to="/about">
-          <li className="py-1">ABOUT</li>
-          <hr className="border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden" />
-        </NavLink>
-        <NavLink to="/contact">
-          <li className="py-1">CONTACT</li>
-          <hr className="border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden" />
-        </NavLink>
-      </ul>
-      <div className="flex items-center gap-4">
-        {token && userData 
-        ? 
-        (
-          <div
-            className="flex items-center gap-2 cursor-pointer group relative"
-            onClick={() => setShowDropdown(!showDropdown)}
-          >
-            <img className="w-8 rounded-full" src={userData.image} alt="" />
-            <img className="w-2.5" src={assets.dropdown_icon} alt="" />
-            <div
-              className={`absolute top-0 right-0 pt-14 text-base font-medium text-gray-600 z-20 ${
-                showDropdown ? "block" : "hidden"
-              } md:group-hover:block`}
-            >
-              <div className="min-w-48 bg-stone-100 rounded flex flex-col gap-4 p-4">
-                <p
-                  onClick={() => {navigate("my-profile");
-                    setShowDropdown(false);
-                  }}
-                  className="hover:text-black cursor-pointer"
-                >
-                  My Profile
-                </p>
-                <p
-                  onClick={() => {navigate("my-appointments");
-                    setShowDropdown(false);
-                  }}
-                  className="hover:text-black cursor-pointer"
-                >
-                  My Appointments
-                </p>
-                <p
-                  onClick={() => {logOut();
-                    setShowDropdown(false);
-                    navigate("/login");
-                  }}
-                  className="hover:text-black cursor-pointer"
-                >
-                  Logout
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <button
-            onClick={() => navigate("/login")}
-            className="bg-primary text-white px-8 py-3 rounded-full font-light hidden md:block"
-          >
-            Create Account
-          </button>
-        )}
-        <img
-          onClick={() => setshowMenu(true)}
-          className="w-6 md:hidden"
-          src={assets.menu_icon}
-          alt=""
-        />
-        {/* mobile menu */}
-        <div
-          className={`md:hidden right-0 top-0 bottom-0 z-20 overflow-hidden bg-white transition-all ${
-            showMenu ? "fixed w-full" : "w-0 h-0"
-          }`}
+    <header className="sticky top-0 z-30 border-b border-border bg-white/95 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-18 flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          onClick={() => scrollTo(0, 0)}
+          className="flex items-center shrink-0"
+          aria-label="Prescripto Home"
         >
-          <div className="flex items-center justify-between px-5 py-6">
-            <img className="w-36" src={assets.logo} alt="" />
-            <img
-              className="w-7 cursor-pointer"
-              onClick={() => setshowMenu(false)}
-              src={assets.cross_icon}
-              alt=""
-            />
-          </div>
-          <ul className="flex flex-col items-center gap-2 mt-5 px-5 text-lg font-medium">
-            <NavLink onClick={() => setshowMenu(false)} to="/">
-              <p className="px-4 py-2 rounded  inline-block active:text-white">
-                HOME
-              </p>
+          <img className="w-36 sm:w-42 h-auto" src={assets.logo} alt="Prescripto" />
+        </Link>
+
+        <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-8">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              className={({ isActive }) =>
+                `relative py-2 text-xs tracking-wider font-semibold transition-colors ${
+                  isActive ? "text-primary-dark" : "text-ink/80 hover:text-primary-dark"
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span>{item.label}</span>
+                  <span
+                    className={`absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-primary transition-transform duration-200 origin-center ${
+                      isActive ? "scale-x-100" : "scale-x-0"
+                    }`}
+                  />
+                </>
+              )}
             </NavLink>
-            <NavLink onClick={() => setshowMenu(false)} to="/doctors">
-              <p className="px-4 py-2 rounded  inline-block active:text-white">
-                ALL DOCTORS
-              </p>
-            </NavLink>
-            <NavLink onClick={() => setshowMenu(false)} to="/about">
-              <p className="px-4 py-2 rounded  inline-block active:text-white">
-                ABOUT
-              </p>
-            </NavLink>
-            <NavLink onClick={() => setshowMenu(false)} to="/contact">
-              <p className="px-4 py-2 rounded  inline-block active:text-white">
-                CONTACT
-              </p>
-            </NavLink>
-          </ul>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-3">
+          {token && userData ? (
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setShowDropdown((prev) => !prev)}
+                className="flex items-center gap-2.5 rounded-full border border-border bg-surface/80 pl-1.5 pr-3 py-1.5 hover:border-secondary transition-colors"
+                aria-expanded={showDropdown}
+                aria-haspopup="menu"
+              >
+                <img
+                  className="w-8 h-8 rounded-full object-cover ring-2 ring-accent-light"
+                  src={userData.image}
+                  alt={userData.name || "User profile"}
+                />
+                <span className="hidden sm:inline text-xs font-semibold text-ink max-w-28 truncate">
+                  {userData.name}
+                </span>
+                <LuChevronDown
+                  className={`w-4 h-4 text-muted transition-transform duration-200 ${
+                    showDropdown ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {showDropdown && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2.5 w-52 rounded-2xl border border-border bg-white shadow-lg py-2 z-40"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      navigate("/my-profile");
+                      setShowDropdown(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-ink/90 hover:bg-accent-light/40 hover:text-primary transition-colors text-left"
+                  >
+                    <LuUser className="w-4 h-4 text-primary" />
+                    <span>My Profile</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      navigate("/my-appointments");
+                      setShowDropdown(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-ink/90 hover:bg-accent-light/40 hover:text-primary transition-colors text-left"
+                  >
+                    <LuCalendarCheck className="w-4 h-4 text-primary" />
+                    <span>My Appointments</span>
+                  </button>
+                  <div className="my-1.5 border-t border-border" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      logOut();
+                      setShowDropdown(false);
+                      navigate("/login");
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors text-left"
+                  >
+                    <LuLogOut className="w-4 h-4" />
+                    <span>Logout</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate("/login")}
+              className="btn-primary hidden md:inline-flex px-6 py-2.5"
+            >
+              Create Account
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowMenu(true)}
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-border bg-white text-ink hover:bg-accent-light/40 transition-colors"
+            aria-label="Open menu"
+          >
+            <LuMenu className="w-5 h-5" />
+          </button>
         </div>
       </div>
-    </div>
+
+      {/* Mobile Navigation Drawer */}
+      <div
+        className={`md:hidden fixed inset-0 z-50 transition-opacity duration-200 ${
+          showMenu ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        aria-hidden={!showMenu}
+      >
+        <div
+          className="absolute inset-0 bg-ink/30 backdrop-blur-xs"
+          onClick={() => setShowMenu(false)}
+        />
+        <aside
+          className={`absolute right-0 top-0 bottom-0 w-72 max-w-[85vw] bg-white shadow-2xl border-l border-border flex flex-col transition-transform duration-250 ${
+            showMenu ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+            <img className="w-32 h-auto" src={assets.logo} alt="Prescripto" />
+            <button
+              type="button"
+              onClick={() => setShowMenu(false)}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-border text-ink hover:bg-surface transition-colors"
+              aria-label="Close menu"
+            >
+              <LuX className="w-5 h-5" />
+            </button>
+          </div>
+
+          <nav className="flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-2">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={() => setShowMenu(false)}
+                className={({ isActive }) =>
+                  `px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                    isActive
+                      ? "bg-primary text-white shadow-xs"
+                      : "text-ink/85 hover:bg-accent-light/40 hover:text-primary"
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+
+            <div className="my-3 border-t border-border" />
+
+            {token && userData ? (
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate("/my-profile");
+                    setShowMenu(false);
+                  }}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-ink hover:bg-accent-light/40 text-left"
+                >
+                  <LuUser className="w-4 h-4 text-primary" />
+                  <span>My Profile</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate("/my-appointments");
+                    setShowMenu(false);
+                  }}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-ink hover:bg-accent-light/40 text-left"
+                >
+                  <LuCalendarCheck className="w-4 h-4 text-primary" />
+                  <span>My Appointments</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logOut();
+                    setShowMenu(false);
+                    navigate("/login");
+                  }}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 text-left"
+                >
+                  <LuLogOut className="w-4 h-4" />
+                  <span>Logout</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMenu(false);
+                  navigate("/login");
+                }}
+                className="btn-primary w-full justify-center"
+              >
+                Create Account
+              </button>
+            )}
+          </nav>
+        </aside>
+      </div>
+    </header>
   );
 };
 
